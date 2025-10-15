@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Oyuncakçı DataBase - İleri Java Uygulamaları</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script>
+        function listele() {
+            var request = new XMLHttpRequest();
+            request.open("GET", "http://localhost:8080/listele", true);
+
+            request.onreadystatechange = function () {
+                if (request.readyState === XMLHttpRequest.DONE) {
+                    if (request.status === 200) {
+                        var oyuncaklar = JSON.parse(request.responseText);
+                        var tabloBaslik = "<table class=\"table table-striped\"><thead><tr><th>ID</th><th>Alış Tarihi</th><th>Alış Fiyatı</th><th>Ad</th><th>Tur</th><th>Desi</th><th>Notlar</th></tr></thead><tbody>";
+                        var tabloVeri = "";
+                        for (var i = 0; i < oyuncaklar.length; i++) {
+                            tabloVeri += "<tr>" +
+                                "<td>" + oyuncaklar[i].id + "</td>" +
+                                "<td>" + oyuncaklar[i].alisTarihi + "</td>" +
+                                "<td>" + oyuncaklar[i].alisFiyati + "</td>" +
+                                "<td>" + oyuncaklar[i].ad + "</td>" +
+                                "<td>" + oyuncaklar[i].tur + "</td>" +
+                                "<td>" + oyuncaklar[i].desi + "</td>" +
+                                "<td>" + oyuncaklar[i].notlar + "</td>" +
+                                "</tr>";
+                        }
+                        var tabloBitis = "</tbody></table>";
+                        document.getElementById("OyuncakListesi").innerHTML = tabloBaslik + tabloVeri + tabloBitis;
+                    } else {
+                        console.error("HTTP isteği başarısız: " + request.status);
+                        console.error(request.statusText);
+                    }
+                }
+            };
+
+            request.onerror = function () {
+                console.error("Network error occurred");
+            };
+
+            request.send();
+        }
+
+
+        function ekle() {
+            const parametreler = {
+                ad: document.getElementById("oyuncakAdi").value,
+                tur: document.getElementById("oyuncakTuru").value,
+                desi: parseInt(document.getElementById("oyuncakDesi").value),
+                alisFiyati: parseFloat(document.getElementById("alisFiyati").value),
+                alisTarihi: document.getElementById("alisTarihi").value,
+                notlar: document.getElementById("notlar").value
+            };
+
+
+            var request = new XMLHttpRequest();
+            request.open("POST", "http://localhost:8080/ekle", true);
+            request.setRequestHeader("Content-type", "application/json");
+            request.onreadystatechange = function () {
+                if (request.readyState === XMLHttpRequest.DONE && request.status === 200) {
+                    alert(request.responseText);
+                    listele();
+                }
+            };
+            request.send(JSON.stringify(parametreler));
+        }
+
+        function getir() {
+            var oyuncakId = document.getElementById("getirID").value;
+
+            var request = new XMLHttpRequest();
+            request.open("GET", "http://localhost:8080/getir?id=" + oyuncakId, true);
+            request.onreadystatechange = function () {
+                if (request.readyState === XMLHttpRequest.DONE) {
+                    if (request.status === 200) {
+                        var oyuncakDetaylari = JSON.parse(request.responseText);
+
+                        if (oyuncakDetaylari) {
+                            var detayHTML = "<p>Oyuncak Adı: " + oyuncakDetaylari.ad + "</p>" +
+                                "<p>Oyuncak Türü: " + oyuncakDetaylari.tur + "</p>" +
+                                "<p>Desi: " + oyuncakDetaylari.desi + "</p>" +
+                                "<p>Alış Fiyatı: " + oyuncakDetaylari.alisFiyati + "</p>" +
+                                "<p>Alış Tarihi: " + oyuncakDetaylari.alisTarihi + "</p>" +
+                                "<p>Notlar: " + oyuncakDetaylari.notlar + "</p>";
+
+                            document.getElementById("oyuncakDetaylari").innerHTML = detayHTML;
+                        } else {
+                            console.error("Oyuncak not found.");
+                        }
+                    } else {
+                        console.error("Error fetching oyuncak details. Status: " + request.status);
+                    }
+                }
+            };
+            request.send();
+        }
+
+
+
+        function sil() {
+            var request = new XMLHttpRequest();
+            request.open("DELETE", "http://localhost:8080/sil?id=" + document.getElementById("ID").value, true);
+            request.onreadystatechange = function () {
+                if (request.readyState === XMLHttpRequest.DONE && request.status === 200) {
+                    alert(request.responseText);
+                    listele();
+                }
+            };
+            request.send();
+        }
+        function guncelle() {
+            const parametreler = {
+                ad: document.getElementById("oyuncakAdiGuncelle").value,
+                tur: document.getElementById("oyuncakTuruGuncelle").value,
+                desi: parseInt(document.getElementById("oyuncakDesiGuncelle").value),
+                alisFiyati: parseFloat(document.getElementById("alisFiyatiGuncelle").value),
+                alisTarihi: document.getElementById("alisTarihiGuncelle").value,
+                notlar: document.getElementById("notlarGuncelle").value
+            };
+
+            var request = new XMLHttpRequest();
+            request.open("PUT", "http://localhost:8080/guncelle/" + document.getElementById("guncelleId").value, true);
+            request.setRequestHeader("Content-type", "application/json");
+            request.onreadystatechange = function () {
+                if (request.readyState === XMLHttpRequest.DONE && request.status === 200) {
+                    alert(request.responseText);
+                    listele();
+                }
+            };
+            request.send(JSON.stringify(parametreler));
+        }
+
+    </script>
+</head>
+<body>
+<h3>H5220014 Gizem Yorulmaz</h3>
+
+<div class="container">
+    <h2>OYUNCAKLAR LİSTESİ</h2>
+
+    <button type="button" class="btn btn-primary mb-3 " id="listeleButon" onclick="listele()">Oyuncakları Listele</button>
+
+    <div id="OyuncakListesi"></div>
+<br>
+    <br>
+    <div class="row">
+        <div class="col-md-6">
+            <div id="oyuncakEkle">
+                <h4>Oyuncak Ekle</h4>
+                <form>
+                    <div class="form-group">
+                        <label for="oyuncakAdi">Oyuncak Adı:</label>
+                        <input type="text" class="form-control" id="oyuncakAdi" name="oyuncakAdi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oyuncakTuru">Oyuncak Türü:</label>
+                        <input type="text" class="form-control" id="oyuncakTuru" name="oyuncakTuru">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oyuncakDesi">Desi:</label>
+                        <input type="number" class="form-control" id="oyuncakDesi" name="oyuncakDesi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alisFiyati">Alış Fiyatı:</label>
+                        <input type="text" class="form-control" id="alisFiyati" name="alisFiyati">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alisTarihi">Alış Tarihi:</label>
+                        <input type="date" class="form-control" id="alisTarihi" name="alisTarihi">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notlar">Notlar:</label>
+                        <input type="text" class="form-control" id="notlar" name="notlar">
+                    </div>
+
+                    <button type="button" class="btn btn-success" onclick="ekle()" id="ekleButon">Oyuncak Ekle</button>
+                </form>
+            </div>
+<br>
+            <div id="oyuncakDetaylari"></div>
+
+            <div>
+                <label for="getirID">Oyuncak ID:</label>
+                <input type="text" class="form-control" id="getirID" name="getirID"> <br>
+                <button type="button" class="btn btn-info mt-2" onclick="getir()" id="getirButon">Oyuncak Getir</button>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div id="oyuncakSil">
+                <h4>Oyuncağı Sil</h4>
+                <form>
+                    <div class="form-group">
+                        <label for="ID">Oyuncak ID:</label>
+                        <input type="text" class="form-control" id="ID" name="ID">
+                    </div>
+
+                    <button type="button" class="btn btn-danger" onclick="sil()"id="silButon">Oyuncağı Sil</button>
+                </form>
+            </div>
+<br>
+            <div id="oyuncakGuncelle">
+                <h4>Oyuncağı Güncelle</h4>
+                <form>
+                    <div class="form-group">
+                        <label for="guncelleId">ID:</label>
+                        <input type="text" class="form-control" id="guncelleId" name="guncelleId">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oyuncakAdiGuncelle">Oyuncak Adı:</label>
+                        <input type="text" class="form-control" id="oyuncakAdiGuncelle" name="oyuncakAdiGuncelle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oyuncakTuruGuncelle">Oyuncak Türü:</label>
+                        <input type="text" class="form-control" id="oyuncakTuruGuncelle" name="oyuncakTuruGuncelle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="oyuncakDesiGuncelle">Desi:</label>
+                        <input type="number" class="form-control" id="oyuncakDesiGuncelle" name="oyuncakDesiGuncelle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alisFiyatiGuncelle">Alış Fiyatı:</label>
+                        <input type="text" class="form-control" id="alisFiyatiGuncelle" name="alisFiyatiGuncelle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="alisTarihiGuncelle">Alış Tarihi:</label>
+                        <input type="date" class="form-control" id="alisTarihiGuncelle" name="alisTarihiGuncelle">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="notlarGuncelle">Notlar:</label>
+                        <input type="text" class="form-control" id="notlarGuncelle" name="notlarGuncelle">
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" onclick="guncelle()"id="guncelleButon">Oyuncağı Güncelle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
